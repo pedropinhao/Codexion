@@ -6,7 +6,7 @@
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/26 19:31:48 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/16 23:33:40 by psilva-p         ###   ########.fr       */
+/*   Updated: 2026/11/24 18:27:06 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,7 @@ typedef enum e_status
 	SIM_STOPPED = 20,
 	BURNOUT_DETECTED = 21,
 	SIM_COMPLETED = 22,
+	ERROR_HEAP_QUEUE = 23,
 }	t_status;
 
 typedef enum e_parser_type
@@ -66,11 +67,25 @@ typedef struct s_config
 	int	scheduler;
 }	t_config;
 
+typedef struct s_request
+{
+	long	deadline;
+	int		arrival_ticket;
+	int		id;
+}	t_request;
+
+typedef struct s_heap
+{
+	t_request	requests[2];
+	int			size;
+	bool		(*compare)(const t_request *first, const t_request *second);
+}	t_heap;
+
 typedef struct s_dongle
 {
 	pthread_mutex_t	mutex;
 	pthread_cond_t	cond;
-	int				*waiters;
+	t_heap			queue;
 	long			ready_at_ms;
 	bool			held;
 }	t_dongle;
