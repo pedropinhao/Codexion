@@ -3,6 +3,8 @@ NAME := Codexion
 COMPILE := cc -Wall -Werror -Wextra -pthread -g -I./includes
 
 SRCS := srcs/main.c \
+		srcs/heap/heap_compare.c \
+		srcs/heap/heap_init.c \
 		srcs/heap/heap_queue.c \
 		srcs/init/init_coders.c \
 		srcs/init/init_config.c \
@@ -22,7 +24,6 @@ SRCS := srcs/main.c \
 OBJS := $(SRCS:.c=.o)
 
 ARGS ?=
-
 
 all: $(NAME)
 

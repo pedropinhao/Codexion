@@ -6,17 +6,16 @@
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 15:37:41 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/24 22:38:40 by psilva-p         ###   ########.fr       */
+/*   Updated: 2026/11/25 16:25:01 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "heap/heap.h"
-#include "init/init.h"
 #include "types.h"
 #include <pthread.h>
 #include <stdbool.h>
 
-void	swap(t_request *first, t_request *second)
+static void	swap(t_request *first, t_request *second)
 {
 	t_request	tmp;
 
@@ -25,7 +24,7 @@ void	swap(t_request *first, t_request *second)
 	*second = tmp;
 }
 
-void	shift_up(t_heap *queue, int idx)
+static void	shift_up(t_heap *queue, int idx)
 {
 	int	parent;
 
@@ -39,7 +38,7 @@ void	shift_up(t_heap *queue, int idx)
 	}
 }
 
-void	shift_down(t_heap *queue, int idx)
+static void	shift_down(t_heap *queue, int idx)
 {
 	int	child;
 
@@ -72,29 +71,3 @@ t_status	queue_pop(t_heap *queue, t_request *out)
 	shift_down(queue, 0);
 	return (OK);
 }
-
-t_status	init_queue(t_heap *queue,
-		bool (*compare)(const t_request *first, const t_request *second))
-{
-	queue->size = 0;
-	queue->compare = compare;
-	return (OK);
-}
-
-bool	fifo_compare(const t_request *first, const t_request *second)
-{
-	if (first->arrival_ticket < second->arrival_ticket)
-		return true;
-	return false;
-}
-
-bool	edf_compare(const t_request *first, const t_request *second)
-{
-	if (first->deadline < second->deadline)
-		return true;
-	if (first->deadline == second->deadline)
-		if (first->id < second->id)
-			return true;
-	return false;
-}
-
