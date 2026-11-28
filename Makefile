@@ -15,6 +15,7 @@ SRCS := srcs/main.c \
 		srcs/parser/parser.c \
 		srcs/routines/routine.c \
 		srcs/routines/lone_coder.c \
+		srcs/routines/wait_for_dongles.c \
 		srcs/utils/destroy.c \
 		srcs/utils/dongles.c \
 		srcs/utils/log.c \

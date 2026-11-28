@@ -6,30 +6,13 @@
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/02 22:59:41 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/19 06:11:33 by psilva-p         ###   ########.fr       */
+/*   Updated: 2026/11/28 21:22:14 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "routines/routines.h"
 #include "types.h"
 #include "utils/utils.h"
-
-t_status	wait_for_dongles(t_coder *coder)
-{
-	t_status	status;
-
-	while (!simulation_is_stopped(coder->sim))
-	{
-		status = take_dongles(coder);
-		if (status == OK)
-			return (OK);
-		if (status != DONGLE_BUSY && status != DONGLE_COOLING)
-			return (status);
-		if (sleep_function(coder->sim, 1) != OK)
-			return (SIM_STOPPED);
-	}
-	return (SIM_STOPPED);
-}
 
 t_status	compile(t_coder *coder)
 {
@@ -39,10 +22,8 @@ t_status	compile(t_coder *coder)
 	if (status != OK)
 		return (status);
 	if (simulation_is_stopped(coder->sim))
-	{
-		release_dongles(coder, coder->sim->config.dongle_cooldown);
-		return (SIM_STOPPED);
-	}
+		return (release_dongles(coder, coder->sim->config.dongle_cooldown),
+			SIM_STOPPED);
 	pthread_mutex_lock(&coder->sim->state_mutex);
 	coder->last_compile_ms = get_time();
 	pthread_mutex_unlock(&coder->sim->state_mutex);

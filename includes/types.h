@@ -6,7 +6,7 @@
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/26 19:31:48 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/24 18:27:06 by psilva-p         ###   ########.fr       */
+/*   Updated: 2026/11/28 00:42:55 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,6 +47,7 @@ typedef enum e_status
 	BURNOUT_DETECTED = 21,
 	SIM_COMPLETED = 22,
 	ERROR_HEAP_QUEUE = 23,
+	RETRY_DONGLE_AQUISION = 24,
 }	t_status;
 
 typedef enum e_parser_type
@@ -111,6 +112,7 @@ typedef struct s_sim
 	pthread_mutex_t	log_mutex;
 	pthread_mutex_t	state_mutex;
 	bool			stopped;
+	int				ticket;
 }	t_sim;
 
 #endif

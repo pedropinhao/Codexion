@@ -6,7 +6,7 @@
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/01 12:20:06 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/19 06:14:11 by psilva-p         ###   ########.fr       */
+/*   Updated: 2026/11/28 21:16:24 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,6 +57,7 @@ t_status	init_sim(t_sim *simulation)
 
 	simulation->dongles = NULL;
 	simulation->coders = NULL;
+	simulation->ticket = 0;
 	simulation->started_ms = get_time();
 	if (simulation->started_ms == -1)
 		return (SIM_STOPPED);
@@ -65,17 +66,12 @@ t_status	init_sim(t_sim *simulation)
 		return (status);
 	status = alloc_arrays(simulation);
 	if (status != OK)
-	{
-		destroy_mutexes(simulation);
-		return (status);
-	}
+		return (destroy_mutexes(simulation), status);
 	status = init_dongles(simulation);
 	if (status != OK)
-	{
-		free_arrays(simulation);
-		destroy_mutexes(simulation);
-		return (status);
-	}
+		return (free_arrays(simulation),
+			destroy_mutexes(simulation),
+			status);
 	init_coders(simulation);
 	return (status);
 }
