@@ -6,11 +6,27 @@
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/09/30 17:34:06 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/19 06:13:36 by psilva-p         ###   ########.fr       */
+/*   Updated: 2026/11/29 00:22:13 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "codexion.h"
+
+static t_status	run_simulation(t_sim *simulation)
+{
+	t_status	status;
+	t_status	join_status;
+	int			thread_id;
+
+	status = init_threads(simulation, &thread_id);
+	if (status != OK)
+		simulation_stop_setter(simulation);
+	join_status = join_threads(simulation, &thread_id, status);
+	if (join_status != OK)
+		return (join_status);
+	destroy_sim(simulation);
+	return (status);
+}
 
 int	main(int ac, char **av)
 {
@@ -23,12 +39,6 @@ int	main(int ac, char **av)
 	status = init_sim(&simulation);
 	if (status != OK)
 		return (status);
-	status = init_threads(&simulation);
-	if (status != OK || (status == SIM_STOPPED))
-		return (destroy_sim(&simulation), status);
-	status = join_threads(&simulation);
-	if (status != OK)
-		return (destroy_sim(&simulation), status);
-	destroy_sim(&simulation);
+	status = run_simulation(&simulation);
 	return (status);
 }

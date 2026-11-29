@@ -6,7 +6,7 @@
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/26 18:54:18 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/25 00:02:23 by psilva-p         ###   ########.fr       */
+/*   Updated: 2026/11/29 00:20:39 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,8 @@ t_status	init_dongle(t_dongle *dongle, int scheduler);
 t_status	init_dongles(t_sim *simulation);
 void		init_coder(int id, t_coder *coder, t_sim *simulation);
 void		init_coders(t_sim *simulation);
-t_status	init_threads(t_sim	*simulation);
-t_status	join_threads(t_sim *simulation);
+t_status	init_threads(t_sim	*simulation, int *thread_id);
+t_status	join_threads(t_sim *simulation, int *thread_id,
+				t_status startup_status);
 
 #endif
