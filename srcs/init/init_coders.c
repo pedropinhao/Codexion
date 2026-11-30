@@ -13,6 +13,12 @@
 #include "types.h"
 #include "init/init.h"
 
+/**
+ * @brief Initializes a coder and links it to its neighboring dongles.
+ * @param id One-based coder identifier.
+ * @param coder Coder record to initialize.
+ * @param simulation Simulation owning the coder and dongles.
+ */
 void	init_coder(int id, t_coder *coder, t_sim *simulation)
 {
 	int	n;
@@ -28,6 +34,10 @@ void	init_coder(int id, t_coder *coder, t_sim *simulation)
 	coder->last_compile_ms = simulation->started_ms;
 }
 
+/**
+ * @brief Initializes all coder records in the simulation.
+ * @param simulation Simulation whose coders are initialized.
+ */
 void	init_coders(t_sim *simulation)
 {
 	int	i;

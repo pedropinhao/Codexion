@@ -13,6 +13,13 @@
 #include "parser/parser.h"
 #include "types.h"
 
+/**
+ * @brief Selects the numeric base and character offset for an argument type.
+ * @param type Argument type to configure.
+ * @param base Receives the conversion base.
+ * @param offset Receives the character offset used to decode digits.
+ * @return OK for supported types, otherwise ERROR_INVALID_TYPE.
+ */
 t_status	settings_setter(t_type type, int *base, int *offset)
 {
 	if (type == FT_INT)
@@ -31,6 +38,12 @@ t_status	settings_setter(t_type type, int *base, int *offset)
 		return (ERROR_INVALID_TYPE);
 }
 
+/**
+ * @brief Checks whether a character occurs in an allowed-character string.
+ * @param allowed Characters accepted by the argument type.
+ * @param c Character to check.
+ * @return Nonzero if c is allowed, otherwise zero.
+ */
 int	is_allowed_char(char *allowed, char c)
 {
 	while (*allowed)
@@ -42,6 +55,12 @@ int	is_allowed_char(char *allowed, char c)
 	return (0);
 }
 
+/**
+ * @brief Validates an argument's presence, length, sign, and characters.
+ * @param str Argument string to validate.
+ * @param type Expected argument type.
+ * @return OK or the corresponding null, empty, sign, or character error.
+ */
 t_status	validate_arg(char *str, t_type type)
 {
 	int	i;
@@ -68,6 +87,13 @@ t_status	validate_arg(char *str, t_type type)
 	return (OK);
 }
 
+/**
+ * @brief Adds one digit to an integer accumulator with overflow checking.
+ * @param acc Accumulator updated with the new value.
+ * @param digit Digit to append.
+ * @param base Numeric base used for conversion.
+ * @return OK or ERROR_OVERFLOW if the value would exceed INT_MAX.
+ */
 t_status	push_digit(int *acc, int digit, int base)
 {
 	if (*acc > (INT_MAX - digit) / base)
@@ -76,6 +102,13 @@ t_status	push_digit(int *acc, int digit, int base)
 	return (OK);
 }
 
+/**
+ * @brief Parses an integer or scheduler string into an integer value.
+ * @param str Argument string to parse.
+ * @param out Receives the parsed value.
+ * @param type Expected argument type.
+ * @return OK or the first validation, conversion, overflow, or scheduler error.
+ */
 t_status	parse_arg(char *str, int *out, t_type type)
 {
 	int			value;

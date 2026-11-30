@@ -14,6 +14,12 @@
 #include "parser/parser.h"
 #include "types.h"
 
+/**
+ * @brief Parses the seven numeric command-line settings.
+ * @param av Program argument vector.
+ * @param config Receives the parsed settings.
+ * @return OK or the first numeric argument parsing error.
+ */
 t_status	init_numeric(char **av, t_config *config)
 {
 	t_status	status;
@@ -34,11 +40,22 @@ t_status	init_numeric(char **av, t_config *config)
 	return (status);
 }
 
+/**
+ * @brief Parses the scheduler argument into its configured value.
+ * @param av Scheduler name supplied on the command line.
+ * @param config Receives the parsed scheduler.
+ * @return OK or a scheduler parsing error.
+ */
 t_status	init_scheduler(char *av, t_config *config)
 {
 	return (parse_arg(av, &config->scheduler, FT_SCHEDULER));
 }
 
+/**
+ * @brief Validates the coder count in the configuration.
+ * @param config Configuration to validate.
+ * @return ERROR_NO_CODER if the count is zero, otherwise OK.
+ */
 t_status	validate_config(t_config *config)
 {
 	if (config->number_of_coders == 0)
@@ -46,6 +63,13 @@ t_status	validate_config(t_config *config)
 	return (OK);
 }
 
+/**
+ * @brief Parses and validates all required command-line arguments.
+ * @param ac Number of command-line arguments.
+ * @param av Program argument vector.
+ * @param config Receives the validated settings.
+ * @return OK or the first argument-count, parsing, or validation error.
+ */
 t_status	init_configs(int ac, char **av, t_config *config)
 {
 	t_status	status;

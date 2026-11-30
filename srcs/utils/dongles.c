@@ -6,14 +6,22 @@
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/05 18:52:00 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/08 22:50:12 by psilva-p         ###   ########.fr       */
+/*   Updated: 2026/11/29 00:00:15 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "heap/heap.h"
+#include "routines/routines.h"
 #include "types.h"
 #include "utils/utils.h"
+#include <pthread.h>
+#include <stdbool.h>
 
-static void	lock_dongles(t_coder *coder)
+/**
+ * @brief Locks a coder's dongles in a consistent address order.
+ * @param coder Coder whose adjacent dongles are locked.
+ */
+void	lock_dongles(t_coder *coder)
 {
 	if (coder->left == coder->right)
 		pthread_mutex_lock(&coder->left->mutex);
@@ -29,7 +37,11 @@ static void	lock_dongles(t_coder *coder)
 	}
 }
 
-static void	unlock_dongles(t_coder *coder)
+/**
+ * @brief Unlocks a coder's dongles in the same order used for locking.
+ * @param coder Coder whose adjacent dongles are unlocked.
+ */
+void	unlock_dongles(t_coder *coder)
 {
 	if (coder->left == coder->right)
 		pthread_mutex_unlock(&coder->left->mutex);
@@ -45,6 +57,12 @@ static void	unlock_dongles(t_coder *coder)
 	}
 }
 
+/**
+ * @brief Releases both dongles and sets their next availability time.
+ * @param coder Coder releasing the dongles.
+ * @param cooldown Cooldown duration in milliseconds.
+ * @return OK after the dongles have been released.
+ */
 t_status	release_dongles(t_coder *coder, long cooldown)
 {
 	long		now_ms;
@@ -63,31 +81,55 @@ t_status	release_dongles(t_coder *coder, long cooldown)
 	return (OK);
 }
 
-t_status	take_dongles(t_coder *coder)
+/**
+ * @brief Creates a request using the coder deadline and next FIFO ticket.
+ * @param coder Coder creating the request.
+ * @param request Receives the request fields.
+ */
+void	init_request(t_coder *coder, t_request *request)
+{
+	long	deadline;
+
+	pthread_mutex_lock(&coder->sim->state_mutex);
+	deadline = coder->sim->config.time_to_burnout + coder->last_compile_ms;
+	request->arrival_ticket = coder->sim->ticket;
+	coder->sim->ticket++;
+	request->id = coder->id;
+	pthread_mutex_unlock(&coder->sim->state_mutex);
+	request->deadline = deadline;
+}
+
+/**
+ * @brief Takes both dongles if they are ready and this request tops both heaps.
+ * @param coder Coder attempting to acquire the dongles.
+ * @param req Request previously enqueued by the coder.
+ * @return OK, or a busy, cooling, retry, or clock-error status.
+ */
+t_status	take_dongles(t_coder *coder, t_request	*req)
 {
 	long		now_ms;
+	t_request	out;
 
 	if (coder->left == coder->right)
 		return (DONGLE_BUSY);
 	lock_dongles(coder);
 	now_ms = get_time();
 	if (now_ms < 0)
-	{
-		unlock_dongles(coder);
-		return (ERROR_CLOCK);
-	}
-	if (coder->left->held || coder->right->held)
-	{
-		unlock_dongles(coder);
-		return (DONGLE_BUSY);
-	}
+		return (unlock_dongles(coder), ERROR_CLOCK);
 	if (now_ms < coder->left->ready_at_ms || now_ms < coder->right->ready_at_ms)
-	{
-		unlock_dongles(coder);
-		return (DONGLE_COOLING);
-	}
-	coder->left->held = true;
-	coder->right->held = true;
+		return (unlock_dongles(coder), DONGLE_COOLING);
+	if (coder->left->held || coder->right->held)
+		return (unlock_dongles(coder), DONGLE_BUSY);
+	if (coder->left->queue.size != 0 && coder->right->queue.size != 0
+		&& req->id == coder->left->queue.requests[0].id
+		&& req->id == coder->right->queue.requests[0].id
+		&& req->arrival_ticket == coder->right->queue.requests[0].arrival_ticket
+		&& req->arrival_ticket == coder->left->queue.requests[0].arrival_ticket)
+		return (queue_pop(&coder->left->queue, &out),
+			queue_pop(&coder->right->queue, &out),
+			coder->right->held = true,
+			coder->left->held = true,
+			unlock_dongles(coder), OK);
 	unlock_dongles(coder);
-	return (OK);
+	return (RETRY_DONGLE_AQUISION);
 }

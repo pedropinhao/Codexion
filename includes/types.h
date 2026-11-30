@@ -6,7 +6,7 @@
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/26 19:31:48 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/16 23:33:40 by psilva-p         ###   ########.fr       */
+/*   Updated: 2026/11/29 00:30:42 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,15 +37,18 @@ typedef enum e_status
 	ERROR_MALLOC = 11,
 	ERROR_CLOCK = 12,
 	ERROR_MONITOR_THREAD = 13,
-	ERROR_MUTEX_INIT = 14,
-	ERROR_COND_INIT = 15,
-	ERROR_CODER_THREAD = 16,
-	ERROR_SLEEP = 17,
-	DONGLE_BUSY = 18,
-	DONGLE_COOLING = 19,
-	SIM_STOPPED = 20,
-	BURNOUT_DETECTED = 21,
-	SIM_COMPLETED = 22,
+	ERROR_JOINING_THREADS = 14,
+	ERROR_MUTEX_INIT = 15,
+	ERROR_COND_INIT = 16,
+	ERROR_CODER_THREAD = 17,
+	ERROR_SLEEP = 18,
+	DONGLE_BUSY = 19,
+	DONGLE_COOLING = 20,
+	SIM_STOPPED = 21,
+	BURNOUT_DETECTED = 22,
+	SIM_COMPLETED = 23,
+	ERROR_HEAP_QUEUE = 24,
+	RETRY_DONGLE_AQUISION = 25,
 }	t_status;
 
 typedef enum e_parser_type
@@ -66,11 +69,25 @@ typedef struct s_config
 	int	scheduler;
 }	t_config;
 
+typedef struct s_request
+{
+	long	deadline;
+	int		arrival_ticket;
+	int		id;
+}	t_request;
+
+typedef struct s_heap
+{
+	t_request	requests[2];
+	int			size;
+	bool		(*compare)(const t_request *first, const t_request *second);
+}	t_heap;
+
 typedef struct s_dongle
 {
 	pthread_mutex_t	mutex;
 	pthread_cond_t	cond;
-	int				*waiters;
+	t_heap			queue;
 	long			ready_at_ms;
 	bool			held;
 }	t_dongle;
@@ -96,6 +113,7 @@ typedef struct s_sim
 	pthread_mutex_t	log_mutex;
 	pthread_mutex_t	state_mutex;
 	bool			stopped;
+	int				ticket;
 }	t_sim;
 
 #endif

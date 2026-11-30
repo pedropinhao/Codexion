@@ -1,8 +1,11 @@
-NAME := Codexion
+NAME := codexion
 
 COMPILE := cc -Wall -Werror -Wextra -pthread -g -I./includes
 
 SRCS := srcs/main.c \
+		srcs/heap/heap_compare.c \
+		srcs/heap/heap_init.c \
+		srcs/heap/heap_queue.c \
 		srcs/init/init_coders.c \
 		srcs/init/init_config.c \
 		srcs/init/init_dongles.c \
@@ -12,6 +15,7 @@ SRCS := srcs/main.c \
 		srcs/parser/parser.c \
 		srcs/routines/routine.c \
 		srcs/routines/lone_coder.c \
+		srcs/routines/wait_for_dongles.c \
 		srcs/utils/destroy.c \
 		srcs/utils/dongles.c \
 		srcs/utils/log.c \
@@ -21,7 +25,6 @@ SRCS := srcs/main.c \
 OBJS := $(SRCS:.c=.o)
 
 ARGS ?=
-
 
 all: $(NAME)
 
