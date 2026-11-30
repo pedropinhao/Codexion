@@ -1,4 +1,4 @@
-NAME := Codexion
+NAME := codexion
 
 COMPILE := cc -Wall -Werror -Wextra -pthread -g -I./includes
 
