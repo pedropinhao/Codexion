@@ -14,6 +14,11 @@
 #include "types.h"
 #include "utils/utils.h"
 
+/**
+ * @brief Acquires both dongles, compiles, and records the compile.
+ * @param coder Coder performing the compile.
+ * @return OK on completion, or a wait, stop, or timing error.
+ */
 t_status	compile(t_coder *coder)
 {
 	t_status	status;
@@ -40,6 +45,11 @@ t_status	compile(t_coder *coder)
 	return (OK);
 }
 
+/**
+ * @brief Logs and performs the coder's refactoring phase.
+ * @param coder Coder performing the refactoring.
+ * @return OK when the phase ends, or a stop/clock error.
+ */
 t_status	refactor(t_coder *coder)
 {
 	if (simulation_is_stopped(coder->sim))
@@ -48,6 +58,11 @@ t_status	refactor(t_coder *coder)
 	return (sleep_function(coder->sim, coder->sim->config.time_to_refactor));
 }
 
+/**
+ * @brief Logs and performs the coder's debugging phase.
+ * @param coder Coder performing the debugging.
+ * @return OK when the phase ends, or a stop/clock error.
+ */
 t_status	debug(t_coder *coder)
 {
 	if (simulation_is_stopped(coder->sim))
@@ -56,6 +71,11 @@ t_status	debug(t_coder *coder)
 	return (sleep_function(coder->sim, coder->sim->config.time_to_debug));
 }
 
+/**
+ * @brief Runs a coder's compile, debug, and refactor cycle in its thread.
+ * @param argument Pointer to the coder assigned to this thread.
+ * @return NULL when the coder thread exits.
+ */
 void	*coder_routine(void *argument)
 {
 	t_coder		*coder;

@@ -13,6 +13,10 @@
 #include "types.h"
 #include "utils/utils.h"
 
+/**
+ * @brief Gets the wall-clock time in milliseconds.
+ * @return Milliseconds since the Unix epoch, or -1 on clock failure.
+ */
 long	get_time(void)
 {
 	struct timeval	tv;
@@ -22,6 +26,12 @@ long	get_time(void)
 	return ((tv.tv_sec * 1000) + (tv.tv_usec / 1000));
 }
 
+/**
+ * @brief Sleeps for a duration while checking for stop and clock errors.
+ * @param simulation Simulation whose stop flag is checked.
+ * @param duration_ms Requested sleep duration in milliseconds.
+ * @return OK when elapsed, SIM_STOPPED on shutdown, or ERROR_CLOCK.
+ */
 t_status	sleep_function(t_sim *simulation, long duration_ms)
 {
 	long	start_ms;

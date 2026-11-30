@@ -15,6 +15,11 @@
 #include <pthread.h>
 #include <stdbool.h>
 
+/**
+ * @brief Swaps the values held by two request slots.
+ * @param first First request slot.
+ * @param second Second request slot.
+ */
 static void	swap(t_request *first, t_request *second)
 {
 	t_request	tmp;
@@ -24,6 +29,11 @@ static void	swap(t_request *first, t_request *second)
 	*second = tmp;
 }
 
+/**
+ * @brief Restores heap order from an inserted request toward the root.
+ * @param queue Heap whose order is restored.
+ * @param idx Index of the inserted request.
+ */
 static void	shift_up(t_heap *queue, int idx)
 {
 	int	parent;
@@ -38,6 +48,11 @@ static void	shift_up(t_heap *queue, int idx)
 	}
 }
 
+/**
+ * @brief Restores heap order from a replaced node toward the leaves.
+ * @param queue Heap whose order is restored.
+ * @param idx Index of the node to sift down.
+ */
 static void	shift_down(t_heap *queue, int idx)
 {
 	int	child;
@@ -51,6 +66,12 @@ static void	shift_down(t_heap *queue, int idx)
 	}
 }
 
+/**
+ * @brief Inserts a request into the heap.
+ * @param queue Heap receiving the request.
+ * @param new_request Request to insert.
+ * @return OK on success, or ERROR_HEAP_QUEUE if the heap is full.
+ */
 t_status	queue_push(t_heap *queue, t_request new_request)
 {
 	if (queue->size >= 2)
@@ -61,6 +82,12 @@ t_status	queue_push(t_heap *queue, t_request new_request)
 	return (OK);
 }
 
+/**
+ * @brief Removes the highest-priority request from the heap.
+ * @param queue Heap to remove a request from.
+ * @param out Receives the removed request.
+ * @return OK on success, or ERROR_HEAP_QUEUE if the heap is empty.
+ */
 t_status	queue_pop(t_heap *queue, t_request *out)
 {
 	if (queue->size == 0)

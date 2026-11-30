@@ -12,6 +12,11 @@
 
 #include "codexion.h"
 
+/**
+ * @brief Runs the simulation threads and cleans up after successful joins.
+ * @param simulation Initialized simulation to run.
+ * @return Startup or join status from the simulation run.
+ */
 static t_status	run_simulation(t_sim *simulation)
 {
 	t_status	status;
@@ -28,6 +33,12 @@ static t_status	run_simulation(t_sim *simulation)
 	return (status);
 }
 
+/**
+ * @brief Parses arguments, initializes the simulation, and runs it.
+ * @param ac Number of command-line arguments.
+ * @param av Program argument vector.
+ * @return OK on successful completion, otherwise an error status.
+ */
 int	main(int ac, char **av)
 {
 	t_sim		simulation;

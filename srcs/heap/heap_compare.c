@@ -12,6 +12,12 @@
 
 #include "heap/heap.h"
 
+/**
+ * @brief Compares requests by FIFO arrival order.
+ * @param first First request to compare.
+ * @param second Second request to compare.
+ * @return true if first has the earlier ticket, otherwise false.
+ */
 bool	fifo_compare(const t_request *first, const t_request *second)
 {
 	if (first->arrival_ticket < second->arrival_ticket)
@@ -19,6 +25,12 @@ bool	fifo_compare(const t_request *first, const t_request *second)
 	return (false);
 }
 
+/**
+ * @brief Compares requests by EDF deadline, then coder ID.
+ * @param first First request to compare.
+ * @param second Second request to compare.
+ * @return true if first has higher priority, otherwise false.
+ */
 bool	edf_compare(const t_request *first, const t_request *second)
 {
 	if (first->deadline < second->deadline)

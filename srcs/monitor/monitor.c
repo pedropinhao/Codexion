@@ -14,6 +14,12 @@
 #include "utils/utils.h"
 #include "types.h"
 
+/**
+ * @brief Copies a coder's shared counters while holding the state mutex.
+ * @param coder Coder whose state is read.
+ * @param last_compile_ms Receives the last compile timestamp.
+ * @param nb_compiles Receives the completed compile count.
+ */
 static void	data_retrieval(t_coder *coder, long *last_compile_ms,
 	int *nb_compiles)
 {
@@ -23,6 +29,14 @@ static void	data_retrieval(t_coder *coder, long *last_compile_ms,
 	pthread_mutex_unlock(&coder->sim->state_mutex);
 }
 
+/**
+ * @brief Checks whether one coder is complete or has exceeded its deadline.
+ * @param simulation Simulation containing the coder.
+ * @param index Zero-based coder array index.
+ * @param current_time Current timestamp in milliseconds.
+ * @param done Incremented when the coder has met its compile target.
+ * @return BURNOUT_DETECTED if the coder missed its deadline, otherwise OK.
+ */
 static t_status	check_coder(t_sim *simulation, int index, long current_time,
 	int *done)
 {
@@ -39,6 +53,13 @@ static t_status	check_coder(t_sim *simulation, int index, long current_time,
 	return (OK);
 }
 
+/**
+ * @brief Scans coder state and returns the first coder past its deadline.
+ * @param simulation Simulation whose coders are checked.
+ * @param now_ms Current timestamp in milliseconds.
+ * @param coders_done Receives the number of coders meeting the compile target.
+ * @return The first burned-out coder ID, or zero if none has burned out.
+ */
 static int	scan_coders(t_sim *simulation, long now_ms, int *coders_done)
 {
 	int	i;
@@ -53,6 +74,11 @@ static int	scan_coders(t_sim *simulation, long now_ms, int *coders_done)
 	return (id);
 }
 
+/**
+ * @brief Performs one monitor pass for completion, burnout, or clock errors.
+ * @param simulation Simulation being monitored.
+ * @return OK to continue, or a status indicating that monitoring should stop.
+ */
 static t_status	monitor_pass(t_sim *simulation)
 {
 	long		now_ms;
@@ -74,6 +100,11 @@ static t_status	monitor_pass(t_sim *simulation)
 	return (OK);
 }
 
+/**
+ * @brief Monitors the simulation until it stops.
+ * @param argument Pointer to the simulation passed to the monitor thread.
+ * @return NULL when the monitor exits.
+ */
 void	*monitor_routine(void *argument)
 {
 	t_sim		*simulation;

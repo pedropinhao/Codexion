@@ -12,6 +12,12 @@
 
 #include "heap/heap.h"
 
+/**
+ * @brief Initializes a heap with its ordering comparator.
+ * @param queue Heap to initialize.
+ * @param compare Function that determines request priority.
+ * @return OK.
+ */
 t_status	init_queue(t_heap *queue,
 		bool (*compare)(const t_request *first, const t_request *second))
 {

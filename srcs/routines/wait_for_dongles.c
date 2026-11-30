@@ -15,6 +15,12 @@
 #include "utils/utils.h"
 #include "heap/heap.h"
 
+/**
+ * @brief Enqueues one request on both dongles while locking the pair.
+ * @param coder Coder requesting the dongles.
+ * @param request Request record copied into both queues.
+ * @return OK when both queues have room, otherwise ERROR_HEAP_QUEUE.
+ */
 static t_status	dongle_push(t_coder *coder, t_request *request)
 {
 	lock_dongles(coder);
@@ -28,6 +34,11 @@ static t_status	dongle_push(t_coder *coder, t_request *request)
 	return (ERROR_HEAP_QUEUE);
 }
 
+/**
+ * @brief Queues a coder's request and retries acquisition until it can proceed.
+ * @param coder Coder waiting for both dongles.
+ * @return OK on acquisition, SIM_STOPPED on shutdown, or a timing/queue error.
+ */
 t_status	wait_for_dongles(t_coder *coder)
 {
 	t_status	status;

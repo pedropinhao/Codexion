@@ -13,6 +13,11 @@
 #include "types.h"
 #include "utils/utils.h"
 
+/**
+ * @brief Logs a burnout event when active and sets the stop flag.
+ * @param simulation Simulation whose log and stop state are updated.
+ * @param coder_id ID of the coder that burned out.
+ */
 void	log_burnout(t_sim *simulation, int coder_id)
 {
 	long	now_ms;
@@ -33,6 +38,12 @@ void	log_burnout(t_sim *simulation, int coder_id)
 	pthread_mutex_unlock(&simulation->log_mutex);
 }
 
+/**
+ * @brief Logs a timestamped coder state when active, under the log mutex.
+ * @param simulation Simulation providing the clock and log lock.
+ * @param coder_id ID of the coder whose state changed.
+ * @param message State text to print.
+ */
 void	log_state(t_sim *simulation, int coder_id, const char *message)
 {
 	long	now_ms;

@@ -15,6 +15,12 @@
 #include "routines/routines.h"
 #include "types.h"
 
+/**
+ * @brief Starts coder threads, then starts the monitor thread.
+ * @param simulation Simulation containing the threads to start.
+ * @param thread_id Receives the number of coder threads successfully started.
+ * @return OK or a coder/monitor thread creation error.
+ */
 t_status	init_threads(t_sim	*simulation, int *thread_id)
 {
 	*thread_id = -1;
@@ -36,6 +42,13 @@ t_status	init_threads(t_sim	*simulation, int *thread_id)
 	return (OK);
 }
 
+/**
+ * @brief Joins coder threads and the monitor after successful startup.
+ * @param simulation Simulation containing the threads to join.
+ * @param thread_id Number of successfully started coder threads.
+ * @param startup_status Result returned by init_threads.
+ * @return OK or an error if joining a coder or monitor thread fails.
+ */
 t_status	join_threads(t_sim *simulation, int *thread_id,
 		t_status startup_status)
 {

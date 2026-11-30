@@ -14,6 +14,11 @@
 #include "types.h"
 #include "utils/utils.h"
 
+/**
+ * @brief Allocates and zeroes the coder and dongle arrays.
+ * @param simulation Simulation receiving the allocated arrays.
+ * @return OK or ERROR_MALLOC if an allocation fails.
+ */
 t_status	alloc_arrays(t_sim *simulation)
 {
 	size_t	coders_size;
@@ -36,6 +41,11 @@ t_status	alloc_arrays(t_sim *simulation)
 	return (OK);
 }
 
+/**
+ * @brief Initializes the simulation-wide logging and state mutexes.
+ * @param simulation Simulation whose mutexes are initialized.
+ * @return OK or ERROR_MUTEX_INIT if mutex initialization fails.
+ */
 t_status	init_mutexes(t_sim *simulation)
 {
 	if (pthread_mutex_init(&simulation->log_mutex, NULL))
@@ -51,6 +61,11 @@ t_status	init_mutexes(t_sim *simulation)
 	return (OK);
 }
 
+/**
+ * @brief Initializes shared state, resources, and coder records.
+ * @param simulation Simulation to initialize.
+ * @return OK or the first initialization error.
+ */
 t_status	init_sim(t_sim *simulation)
 {
 	t_status	status;

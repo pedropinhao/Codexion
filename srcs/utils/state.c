@@ -13,6 +13,11 @@
 #include "types.h"
 #include "utils/utils.h"
 
+/**
+ * @brief Reads the stop flag while holding the state mutex.
+ * @param simulation Simulation whose stop state is read.
+ * @return Nonzero if stopped, otherwise zero.
+ */
 int	simulation_is_stopped(t_sim *simulation)
 {
 	int	stopped;
@@ -23,6 +28,10 @@ int	simulation_is_stopped(t_sim *simulation)
 	return (stopped);
 }
 
+/**
+ * @brief Sets the shared stop flag while holding the state mutex.
+ * @param simulation Simulation to stop.
+ */
 void	simulation_stop_setter(t_sim *simulation)
 {
 	pthread_mutex_lock(&simulation->state_mutex);

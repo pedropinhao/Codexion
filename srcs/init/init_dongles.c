@@ -16,6 +16,12 @@
 #include "utils/utils.h"
 #include <pthread.h>
 
+/**
+ * @brief Initializes a dongle's synchronization objects and request heap.
+ * @param dongle Dongle record to initialize.
+ * @param scheduler Selected FIFO or EDF policy.
+ * @return OK or an error from mutex, condition-variable, or heap setup.
+ */
 t_status	init_dongle(t_dongle *dongle, int scheduler)
 {
 	if (pthread_mutex_init(&dongle->mutex, NULL))
@@ -35,6 +41,11 @@ t_status	init_dongle(t_dongle *dongle, int scheduler)
 	return (OK);
 }
 
+/**
+ * @brief Initializes all dongles, cleaning up earlier ones on failure.
+ * @param simulation Simulation whose dongles are initialized.
+ * @return OK or the first dongle initialization error.
+ */
 t_status	init_dongles(t_sim *simulation)
 {
 	int			i;

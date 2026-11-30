@@ -6,7 +6,7 @@
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/05 18:52:00 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/28 21:17:59 by psilva-p         ###   ########.fr       */
+/*   Updated: 2026/11/29 00:00:15 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,10 @@
 #include <pthread.h>
 #include <stdbool.h>
 
+/**
+ * @brief Locks a coder's dongles in a consistent address order.
+ * @param coder Coder whose adjacent dongles are locked.
+ */
 void	lock_dongles(t_coder *coder)
 {
 	if (coder->left == coder->right)
@@ -33,6 +37,10 @@ void	lock_dongles(t_coder *coder)
 	}
 }
 
+/**
+ * @brief Unlocks a coder's dongles in the same order used for locking.
+ * @param coder Coder whose adjacent dongles are unlocked.
+ */
 void	unlock_dongles(t_coder *coder)
 {
 	if (coder->left == coder->right)
@@ -49,6 +57,12 @@ void	unlock_dongles(t_coder *coder)
 	}
 }
 
+/**
+ * @brief Releases both dongles and sets their next availability time.
+ * @param coder Coder releasing the dongles.
+ * @param cooldown Cooldown duration in milliseconds.
+ * @return OK after the dongles have been released.
+ */
 t_status	release_dongles(t_coder *coder, long cooldown)
 {
 	long		now_ms;
@@ -67,6 +81,11 @@ t_status	release_dongles(t_coder *coder, long cooldown)
 	return (OK);
 }
 
+/**
+ * @brief Creates a request using the coder deadline and next FIFO ticket.
+ * @param coder Coder creating the request.
+ * @param request Receives the request fields.
+ */
 void	init_request(t_coder *coder, t_request *request)
 {
 	long	deadline;
@@ -80,6 +99,12 @@ void	init_request(t_coder *coder, t_request *request)
 	request->deadline = deadline;
 }
 
+/**
+ * @brief Takes both dongles if they are ready and this request tops both heaps.
+ * @param coder Coder attempting to acquire the dongles.
+ * @param req Request previously enqueued by the coder.
+ * @return OK, or a busy, cooling, retry, or clock-error status.
+ */
 t_status	take_dongles(t_coder *coder, t_request	*req)
 {
 	long		now_ms;

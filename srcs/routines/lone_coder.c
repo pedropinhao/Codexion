@@ -13,6 +13,10 @@
 #include "routines/routines.h"
 #include "utils/utils.h"
 
+/**
+ * @brief Holds the sole dongle until the monitor stops a one-coder run.
+ * @param coder The only coder in the simulation.
+ */
 void	lone_coder_routine(t_coder *coder)
 {
 	pthread_mutex_lock(&coder->left->mutex);
