@@ -15,6 +15,22 @@
 #include "utils/utils.h"
 
 /**
+ * @brief Checks whether this coder has reached its compile target.
+ * @param coder Coder whose completed compile count is checked.
+ * @return Nonzero if the target is reached, otherwise zero.
+ */
+static int	coder_reached_compile_target(t_coder *coder)
+{
+	int	reached;
+
+	pthread_mutex_lock(&coder->sim->state_mutex);
+	reached = coder->compiles
+		>= coder->sim->config.number_of_compiles_required;
+	pthread_mutex_unlock(&coder->sim->state_mutex);
+	return (reached);
+}
+
+/**
  * @brief Acquires both dongles, compiles, and records the compile.
  * @param coder Coder performing the compile.
  * @return OK on completion, or a wait, stop, or timing error.
@@ -83,7 +99,8 @@ void	*coder_routine(void *argument)
 	coder = (t_coder *)argument;
 	if (coder->sim->config.number_of_coders == 1)
 		return (lone_coder_routine(coder), NULL);
-	while (!simulation_is_stopped(coder->sim))
+	while (!simulation_is_stopped(coder->sim)
+		&& !coder_reached_compile_target(coder))
 	{
 		if (compile(coder) != OK)
 			break ;
