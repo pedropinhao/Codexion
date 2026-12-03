@@ -10,8 +10,10 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "routines/routines.h"
-#include "utils/utils.h"
+#include "coder/coder.h"
+#include "logging/logging.h"
+#include "simulation/simulation.h"
+#include "time/time.h"
 
 /**
  * @brief Holds the sole dongle until the monitor stops a one-coder run.

@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   dongles.c                                          :+:      :+:    :+:   */
+/*   dongle.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
@@ -11,9 +11,9 @@
 /* ************************************************************************** */
 
 #include "heap/heap.h"
-#include "routines/routines.h"
-#include "types.h"
-#include "utils/utils.h"
+#include "dongle/dongle.h"
+#include "simulation/simulation.h"
+#include "time/time.h"
 #include <pthread.h>
 #include <stdbool.h>
 
@@ -68,17 +68,27 @@ t_status	release_dongles(t_coder *coder, long cooldown)
 	long		now_ms;
 	t_dongle	*left;
 	t_dongle	*right;
+	t_status	status;
 
 	left = coder->left;
 	right = coder->right;
 	lock_dongles(coder);
 	now_ms = get_time();
+	if (now_ms < 0)
+		return (unlock_dongles(coder),
+			simulation_error_setter(coder->sim, ERROR_CLOCK),
+			ERROR_CLOCK);
 	left->held = false;
 	left->ready_at_ms = now_ms + cooldown;
 	right->held = false;
 	right->ready_at_ms = now_ms + cooldown;
+	status = notify_dongle(left);
+	if (notify_dongle(right) != OK)
+		status = ERROR_COND_BROADCAST;
 	unlock_dongles(coder);
-	return (OK);
+	if (status != OK)
+		simulation_error_setter(coder->sim, status);
+	return (status);
 }
 
 /**
@@ -97,39 +107,4 @@ void	init_request(t_coder *coder, t_request *request)
 	request->id = coder->id;
 	pthread_mutex_unlock(&coder->sim->state_mutex);
 	request->deadline = deadline;
-}
-
-/**
- * @brief Takes both dongles if they are ready and this request tops both heaps.
- * @param coder Coder attempting to acquire the dongles.
- * @param req Request previously enqueued by the coder.
- * @return OK, or a busy, cooling, retry, or clock-error status.
- */
-t_status	take_dongles(t_coder *coder, t_request	*req)
-{
-	long		now_ms;
-	t_request	out;
-
-	if (coder->left == coder->right)
-		return (DONGLE_BUSY);
-	lock_dongles(coder);
-	now_ms = get_time();
-	if (now_ms < 0)
-		return (unlock_dongles(coder), ERROR_CLOCK);
-	if (now_ms < coder->left->ready_at_ms || now_ms < coder->right->ready_at_ms)
-		return (unlock_dongles(coder), DONGLE_COOLING);
-	if (coder->left->held || coder->right->held)
-		return (unlock_dongles(coder), DONGLE_BUSY);
-	if (coder->left->queue.size != 0 && coder->right->queue.size != 0
-		&& req->id == coder->left->queue.requests[0].id
-		&& req->id == coder->right->queue.requests[0].id
-		&& req->arrival_ticket == coder->right->queue.requests[0].arrival_ticket
-		&& req->arrival_ticket == coder->left->queue.requests[0].arrival_ticket)
-		return (queue_pop(&coder->left->queue, &out),
-			queue_pop(&coder->right->queue, &out),
-			coder->right->held = true,
-			coder->left->held = true,
-			unlock_dongles(coder), OK);
-	unlock_dongles(coder);
-	return (RETRY_DONGLE_AQUISION);
 }

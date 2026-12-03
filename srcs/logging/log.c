@@ -10,8 +10,10 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "types.h"
-#include "utils/utils.h"
+#include "logging/logging.h"
+#include "simulation/simulation.h"
+#include "time/time.h"
+#include <stdio.h>
 
 /**
  * @brief Logs a burnout event when active and sets the stop flag.

@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   init_dongles.c                                     :+:      :+:    :+:   */
+/*   init.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
@@ -11,9 +11,7 @@
 /* ************************************************************************** */
 
 #include "heap/heap.h"
-#include "init/init.h"
-#include "types.h"
-#include "utils/utils.h"
+#include "dongle/dongle.h"
 #include <pthread.h>
 
 /**

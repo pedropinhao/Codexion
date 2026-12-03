@@ -27,6 +27,29 @@ The two-entry heap is stored directly in each dongle; it is not dynamically
 allocated. A single-coder run is handled separately because that coder has only
 one dongle and cannot acquire a pair.
 
+## Project structure
+
+Source files and public headers are grouped by responsibility:
+
+- `main.c`: application entry point and top-level simulation flow.
+- `coder/`: coder setup and compile, debug, refactor, and routine behavior.
+- `dongle/`: request queues, pair acquisition, ownership, cooldown, and waits.
+- `heap/`: the FIFO/EDF priority queue implementation.
+- `logging/`: synchronized state and burnout output.
+- `monitor/`: deadline and completion checks.
+- `parser/`: command-line parsing and configuration validation.
+- `simulation/`: shared state, initialization, thread startup/join, and cleanup.
+- `time/`: clock and stop-aware sleep helpers.
+
+The matching interfaces live under `includes/`; `includes/types.h` defines
+the data shared between modules. The execution flow starts in `main.c`, which
+parses configuration, initializes the simulation, and starts the threads.
+Coder and monitor threads wait at a startup gate until creation is complete.
+Each coder then queues for both neighboring dongles, compiles only when its
+request is first in both queues and both dongles are ready, and proceeds
+through debug and refactor. The monitor stops the simulation on burnout or
+completion, after which `main.c` joins threads and releases resources.
+
 ## Instructions
 
 ### Build
@@ -101,13 +124,17 @@ files and executable.
   Coders and the monitor use this mutex when reading or updating those values.
 - `t_sim.log_mutex` protects timestamp calculation and output, preventing
   concurrent state messages from being mixed together.
+- `t_sim.start_cond` holds coder and monitor threads until thread creation is
+  complete; `state_mutex` protects the startup-gate predicate.
 - The monitor is a separate thread. It reads coder state under `state_mutex`
   and sets the shared stop flag when a termination condition is reached.
-- Condition variables are initialized and destroyed for each dongle, but the
-  current implementation does not wait on or signal them. Waiting is done by
-  polling: dongle acquisition retries after a short sleep, and timed activity
-  uses a loop that checks the stop flag. There is no separate custom event
-  mechanism in this implementation.
+- Each dongle's condition variable wakes waiters when its queue or ownership
+  changes, and when the simulation stops. A waiting coder re-checks both queue
+  heads and dongle states after every wake; notifications do not grant a
+  dongle by themselves. If the head request is blocked only by cooldown, it
+  waits until the dongle's absolute cooldown deadline.
+- The monitor still polls coder deadlines at roughly 1 ms intervals. Coder
+  threads use stop-aware sleeps for compile, debug, and refactor phases.
 
 ## Resources
 

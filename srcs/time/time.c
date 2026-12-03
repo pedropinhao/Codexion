@@ -10,8 +10,10 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "types.h"
-#include "utils/utils.h"
+#include "simulation/simulation.h"
+#include "time/time.h"
+#include <sys/time.h>
+#include <unistd.h>
 
 /**
  * @brief Gets the wall-clock time in milliseconds.

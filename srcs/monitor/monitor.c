@@ -11,8 +11,9 @@
 /* ************************************************************************** */
 
 #include "monitor/monitor.h"
-#include "utils/utils.h"
-#include "types.h"
+#include "logging/logging.h"
+#include "simulation/simulation.h"
+#include "time/time.h"
 
 /**
  * @brief Copies a coder's shared counters while holding the state mutex.
@@ -111,6 +112,8 @@ void	*monitor_routine(void *argument)
 	t_status	status;
 
 	simulation = (t_sim *)argument;
+	if (simulation_wait_for_start(simulation) != OK)
+		return (NULL);
 	status = OK;
 	while (1)
 	{

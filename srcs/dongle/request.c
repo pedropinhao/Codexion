@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   wait_for_dongles.c                                 :+:      :+:    :+:   */
+/*   request.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
@@ -10,10 +10,9 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "routines/routines.h"
-#include "types.h"
-#include "utils/utils.h"
+#include "dongle/dongle.h"
 #include "heap/heap.h"
+#include "simulation/simulation.h"
 
 /**
  * @brief Enqueues one request on both dongles while locking the pair.
@@ -23,15 +22,30 @@
  */
 static t_status	dongle_push(t_coder *coder, t_request *request)
 {
+	t_status	status;
+	t_request	removed;
+
 	lock_dongles(coder);
 	if (coder->right->queue.size >= 0 && coder->right->queue.size < 2
 		&& coder->left->queue.size >= 0 && coder->left->queue.size < 2)
-		return (queue_push(&coder->left->queue, *request),
-			queue_push(&coder->right->queue, *request),
-			unlock_dongles(coder),
-			OK);
+	{
+		status = queue_push(&coder->left->queue, *request);
+		if (status == OK)
+		{
+			status = queue_push(&coder->right->queue, *request);
+			if (status != OK)
+				queue_pop(&coder->left->queue, &removed);
+		}
+		if (status == OK && (notify_dongle(coder->left) != OK
+				|| notify_dongle(coder->right) != OK))
+			status = ERROR_COND_BROADCAST;
+	}
+	else
+		status = ERROR_HEAP_QUEUE;
 	unlock_dongles(coder);
-	return (ERROR_HEAP_QUEUE);
+	if (status != OK)
+		simulation_error_setter(coder->sim, status);
+	return (status);
 }
 
 /**
@@ -53,15 +67,8 @@ t_status	wait_for_dongles(t_coder *coder)
 		status = take_dongles(coder, &request);
 		if (status == OK)
 			return (status);
-		if (status == DONGLE_BUSY || status == DONGLE_COOLING
-			|| status == RETRY_DONGLE_AQUISION)
-		{
-			status = sleep_function(coder->sim, 1);
-			if (status == ERROR_CLOCK)
-				return (simulation_stop_setter(coder->sim), status);
-		}
-		if (status == ERROR_CLOCK)
-			return (simulation_stop_setter(coder->sim), status);
+		if (status != RETRY_DONGLE_AQUISION)
+			return (status);
 	}
 	return (SIM_STOPPED);
 }

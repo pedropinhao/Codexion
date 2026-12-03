@@ -1,22 +1,22 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   routines.h                                         :+:      :+:    :+:   */
+/*   coder.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/02 23:00:08 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/08 23:12:12 by psilva-p         ###   ########.fr       */
+/*   Created: 2026/12/01 00:00:00 by psilva-p          #+#    #+#             */
+/*   Updated: 2026/12/01 00:00:00 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef ROUTINES_H
-# define ROUTINES_H
+#ifndef CODER_H
+# define CODER_H
 
 # include "types.h"
-# include "utils/utils.h"
 
-t_status	wait_for_dongles(t_coder *coder);
+void		init_coder(int id, t_coder *coder, t_sim *simulation);
+void		init_coders(t_sim *simulation);
 t_status	compile(t_coder *coder);
 t_status	refactor(t_coder *coder);
 t_status	debug(t_coder *coder);

@@ -1,40 +1,35 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   utils.h                                            :+:      :+:    :+:   */
+/*   dongle.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/29 16:10:57 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/28 17:50:35 by psilva-p         ###   ########.fr       */
+/*   Created: 2026/12/01 00:00:00 by psilva-p          #+#    #+#             */
+/*   Updated: 2026/12/01 00:00:00 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef UTILS_H
-# define UTILS_H
+#ifndef DONGLE_H
+# define DONGLE_H
 
-# include <sys/time.h>
-# include <unistd.h>
-# include <stdlib.h>
-# include <stdio.h>
 # include "types.h"
 
-long		get_time(void);
-t_status	get_elapsed_time(long last_compile_ms, long *result);
-t_status	sleep_function(t_sim *simulation, long duration);
-void		destroy_mutexes(t_sim *simulation);
-void		free_arrays(t_sim *simulation);
+t_status	init_dongle(t_dongle *dongle, int scheduler);
+t_status	init_dongles(t_sim *simulation);
 void		destroy_dongles(t_sim *simulation, int number_dongles);
-void		destroy_sim(t_sim *simulation);
-void		log_state(t_sim *simulation, int coder_id, const char *message);
-void		log_burnout(t_sim *simulation, int coder_id);
-void		log_state(t_sim *simulation, int coder_id, const char *message);
+t_status	wait_for_dongles(t_coder *coder);
 t_status	release_dongles(t_coder *coder, long cooldown);
 t_status	take_dongles(t_coder *coder, t_request *request);
-int			simulation_is_stopped(t_sim *simulation);
-void		simulation_stop_setter(t_sim *simulation);
 void		init_request(t_coder *coder, t_request *request);
 void		lock_dongles(t_coder *coder);
 void		unlock_dongles(t_coder *coder);
+t_status	wait_on_dongle(t_dongle *dongle, long ready_at_ms);
+t_status	notify_dongle(t_dongle *dongle);
+t_status	wake_dongles(t_sim *simulation);
+t_status	wait_for_blocking_dongle(t_dongle *left, t_dongle *right,
+				t_request *request, long now_ms);
+int			request_is_ready(t_dongle *dongle, t_request *request,
+				long now_ms);
 
 #endif

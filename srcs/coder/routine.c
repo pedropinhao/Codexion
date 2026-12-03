@@ -10,9 +10,11 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "routines/routines.h"
-#include "types.h"
-#include "utils/utils.h"
+#include "coder/coder.h"
+#include "dongle/dongle.h"
+#include "logging/logging.h"
+#include "simulation/simulation.h"
+#include "time/time.h"
 
 /**
  * @brief Checks whether this coder has reached its compile target.
@@ -28,37 +30,6 @@ static int	coder_reached_compile_target(t_coder *coder)
 		>= coder->sim->config.number_of_compiles_required;
 	pthread_mutex_unlock(&coder->sim->state_mutex);
 	return (reached);
-}
-
-/**
- * @brief Acquires both dongles, compiles, and records the compile.
- * @param coder Coder performing the compile.
- * @return OK on completion, or a wait, stop, or timing error.
- */
-t_status	compile(t_coder *coder)
-{
-	t_status	status;
-
-	status = wait_for_dongles(coder);
-	if (status != OK)
-		return (status);
-	if (simulation_is_stopped(coder->sim))
-		return (release_dongles(coder, coder->sim->config.dongle_cooldown),
-			SIM_STOPPED);
-	pthread_mutex_lock(&coder->sim->state_mutex);
-	coder->last_compile_ms = get_time();
-	pthread_mutex_unlock(&coder->sim->state_mutex);
-	log_state(coder->sim, coder->id, "has taken a dongle");
-	log_state(coder->sim, coder->id, "has taken a dongle");
-	log_state(coder->sim, coder->id, "is compiling");
-	status = sleep_function(coder->sim, coder->sim->config.time_to_compile);
-	release_dongles(coder, coder->sim->config.dongle_cooldown);
-	if (status != OK)
-		return (status);
-	pthread_mutex_lock(&coder->sim->state_mutex);
-	coder->compiles++;
-	pthread_mutex_unlock(&coder->sim->state_mutex);
-	return (OK);
 }
 
 /**
@@ -97,6 +68,8 @@ void	*coder_routine(void *argument)
 	t_coder		*coder;
 
 	coder = (t_coder *)argument;
+	if (simulation_wait_for_start(coder->sim) != OK)
+		return (NULL);
 	if (coder->sim->config.number_of_coders == 1)
 		return (lone_coder_routine(coder), NULL);
 	while (!simulation_is_stopped(coder->sim)

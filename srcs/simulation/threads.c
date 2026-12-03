@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   init_threads.c                                     :+:      :+:    :+:   */
+/*   threads.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
@@ -10,16 +10,58 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "init/init.h"
+#include "coder/coder.h"
 #include "monitor/monitor.h"
-#include "routines/routines.h"
-#include "types.h"
+#include "simulation/simulation.h"
+#include "time/time.h"
+
+static void	set_start_time(t_sim *simulation, long start_ms)
+{
+	int	i;
+
+	simulation->started_ms = start_ms;
+	i = 0;
+	while (i < simulation->config.number_of_coders)
+	{
+		simulation->coders[i].last_compile_ms = start_ms;
+		i++;
+	}
+}
+
+static t_status	release_start_gate(t_sim *simulation)
+{
+	long		start_ms;
+	t_status	status;
+
+	start_ms = get_time();
+	if (start_ms < 0)
+		return (ERROR_CLOCK);
+	status = OK;
+	pthread_mutex_lock(&simulation->state_mutex);
+	if (simulation->stopped)
+		status = SIM_STOPPED;
+	else
+	{
+		set_start_time(simulation, start_ms);
+		simulation->started = true;
+		if (pthread_cond_broadcast(&simulation->start_cond))
+		{
+			simulation->thread_error = ERROR_COND_BROADCAST;
+			simulation->stopped = true;
+			status = ERROR_COND_BROADCAST;
+		}
+	}
+	if (simulation->thread_error != OK)
+		status = simulation->thread_error;
+	pthread_mutex_unlock(&simulation->state_mutex);
+	return (status);
+}
 
 /**
- * @brief Starts coder threads, then starts the monitor thread.
+ * @brief Starts all threads, then releases them together.
  * @param simulation Simulation containing the threads to start.
  * @param thread_id Receives the number of coder threads successfully started.
- * @return OK or a coder/monitor thread creation error.
+ * @return OK or a thread-creation/startup error.
  */
 t_status	init_threads(t_sim	*simulation, int *thread_id)
 {
@@ -39,7 +81,8 @@ t_status	init_threads(t_sim	*simulation, int *thread_id)
 			simulation)
 	)
 		return (ERROR_MONITOR_THREAD);
-	return (OK);
+	simulation->monitor_created = true;
+	return (release_start_gate(simulation));
 }
 
 /**
@@ -63,8 +106,15 @@ t_status	join_threads(t_sim *simulation, int *thread_id,
 		if (pthread_join(simulation->coders[i].thread, NULL))
 			status = ERROR_JOINING_THREADS;
 	}
-	if (startup_status == OK
+	if (simulation->monitor_created
 		&& pthread_join(simulation->monitor_thread, NULL))
 		status = ERROR_MONITOR_THREAD;
+	if (startup_status == OK && status == OK)
+	{
+		pthread_mutex_lock(&simulation->state_mutex);
+		if (simulation->thread_error != OK)
+			status = simulation->thread_error;
+		pthread_mutex_unlock(&simulation->state_mutex);
+	}
 	return (status);
 }
