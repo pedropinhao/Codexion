@@ -26,5 +26,9 @@ int			is_allowed_char(char *allowed, char c);
 t_status	validate_arg(char *str, t_type type);
 t_status	push_digit(int	*acc, int digit, int base);
 t_status	parse_arg(char *str, int *out, t_type type);
+t_status	init_numeric(char **av, t_config *config);
+t_status	init_scheduler(char *av, t_config *config);
+t_status	validate_config(t_config *config);
+t_status	init_configs(int ac, char **av, t_config *config);
 
 #endif

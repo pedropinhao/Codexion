@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   init_sim.c                                         :+:      :+:    :+:   */
+/*   init.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
@@ -10,9 +10,12 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "init/init.h"
-#include "types.h"
-#include "utils/utils.h"
+#include "coder/coder.h"
+#include "dongle/dongle.h"
+#include "simulation/simulation.h"
+#include "time/time.h"
+#include <stdlib.h>
+#include <string.h>
 
 /**
  * @brief Allocates and zeroes the coder and dongle arrays.
@@ -42,9 +45,9 @@ t_status	alloc_arrays(t_sim *simulation)
 }
 
 /**
- * @brief Initializes the simulation-wide logging and state mutexes.
+ * @brief Initializes simulation-wide mutexes and the startup condition.
  * @param simulation Simulation whose mutexes are initialized.
- * @return OK or ERROR_MUTEX_INIT if mutex initialization fails.
+ * @return OK or the first mutex/condition initialization error.
  */
 t_status	init_mutexes(t_sim *simulation)
 {
@@ -57,7 +60,16 @@ t_status	init_mutexes(t_sim *simulation)
 		pthread_mutex_destroy(&simulation->log_mutex);
 		return (ERROR_MUTEX_INIT);
 	}
+	if (pthread_cond_init(&simulation->start_cond, NULL))
+	{
+		pthread_mutex_destroy(&simulation->state_mutex);
+		pthread_mutex_destroy(&simulation->log_mutex);
+		return (ERROR_COND_INIT);
+	}
 	simulation->stopped = 0;
+	simulation->started = false;
+	simulation->monitor_created = false;
+	simulation->thread_error = OK;
 	return (OK);
 }
 

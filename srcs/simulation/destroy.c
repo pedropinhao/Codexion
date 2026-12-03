@@ -10,8 +10,8 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "types.h"
-#include "utils/utils.h"
+#include "dongle/dongle.h"
+#include "simulation/simulation.h"
 #include <stdlib.h>
 
 /**
@@ -20,6 +20,7 @@
  */
 void	destroy_mutexes(t_sim *simulation)
 {
+	pthread_cond_destroy(&simulation->start_cond);
 	pthread_mutex_destroy(&simulation->log_mutex);
 	pthread_mutex_destroy(&simulation->state_mutex);
 }

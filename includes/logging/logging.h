@@ -1,25 +1,21 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   codexion.h                                         :+:      :+:    :+:   */
+/*   logging.h                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: psilva-p <psilva-p@student.42lisboa.com>   +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/08 03:19:55 by psilva-p          #+#    #+#             */
-/*   Updated: 2026/11/20 16:46:05 by psilva-p         ###   ########.fr       */
+/*   Created: 2026/12/01 00:00:00 by psilva-p          #+#    #+#             */
+/*   Updated: 2026/12/01 00:00:00 by psilva-p         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef CODEXION_H
-# define CODEXION_H
+#ifndef LOGGING_H
+# define LOGGING_H
 
-# include <stdio.h>
-# include "init/init.h"
-# include "parser/parser.h"
-# include "routines/routines.h"
-# include "sim/sim.h"
-# include "utils/utils.h"
 # include "types.h"
-# include "heap/heap.h"
+
+void		log_state(t_sim *simulation, int coder_id, const char *message);
+void		log_burnout(t_sim *simulation, int coder_id);
 
 #endif

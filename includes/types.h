@@ -49,6 +49,8 @@ typedef enum e_status
 	SIM_COMPLETED = 23,
 	ERROR_HEAP_QUEUE = 24,
 	RETRY_DONGLE_AQUISION = 25,
+	ERROR_COND_WAIT = 26,
+	ERROR_COND_BROADCAST = 27,
 }	t_status;
 
 typedef enum e_parser_type
@@ -112,8 +114,12 @@ typedef struct s_sim
 	pthread_t		monitor_thread;
 	pthread_mutex_t	log_mutex;
 	pthread_mutex_t	state_mutex;
+	pthread_cond_t	start_cond;
 	bool			stopped;
+	bool			started;
+	bool			monitor_created;
 	int				ticket;
+	t_status		thread_error;
 }	t_sim;
 
 #endif

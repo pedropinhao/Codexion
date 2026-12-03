@@ -6,21 +6,25 @@ SRCS := srcs/main.c \
 		srcs/heap/heap_compare.c \
 		srcs/heap/heap_init.c \
 		srcs/heap/heap_queue.c \
-		srcs/init/init_coders.c \
-		srcs/init/init_config.c \
-		srcs/init/init_dongles.c \
-		srcs/init/init_sim.c \
-		srcs/init/init_threads.c \
-		srcs/monitor//monitor.c \
+		srcs/coder/compile.c \
+		srcs/coder/init.c \
+		srcs/coder/lone_coder.c \
+		srcs/coder/routine.c \
+		srcs/dongle/acquire.c \
+		srcs/dongle/condition.c \
+		srcs/dongle/dongle.c \
+		srcs/dongle/init.c \
+		srcs/dongle/request.c \
+		srcs/dongle/wait.c \
+		srcs/logging/log.c \
+		srcs/monitor/monitor.c \
+		srcs/parser/config.c \
 		srcs/parser/parser.c \
-		srcs/routines/routine.c \
-		srcs/routines/lone_coder.c \
-		srcs/routines/wait_for_dongles.c \
-		srcs/utils/destroy.c \
-		srcs/utils/dongles.c \
-		srcs/utils/log.c \
-		srcs/utils/state.c \
-		srcs/utils/time.c
+		srcs/simulation/destroy.c \
+		srcs/simulation/init.c \
+		srcs/simulation/state.c \
+		srcs/simulation/threads.c \
+		srcs/time/time.c
 
 OBJS := $(SRCS:.c=.o)
 

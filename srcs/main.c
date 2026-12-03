@@ -10,7 +10,8 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "codexion.h"
+#include "parser/parser.h"
+#include "simulation/simulation.h"
 
 /**
  * @brief Runs the simulation threads and cleans up after successful joins.
